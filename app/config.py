@@ -1,3 +1,4 @@
+import json
 import os
 from dotenv import load_dotenv
 
@@ -15,6 +16,8 @@ class Config:
 
     #app-specific settings
     self.TARGET_URL = os.getenv("TARGET_URL", "https://example.com")
+    # JSON object {tag: url}; tags not in it go to TARGET_URL
+    self.TAG_TARGET_URLS = json.loads(os.getenv("TAG_TARGET_URLS") or "{}")
     self.METRICS_TOKEN = os.getenv("METRICS_TOKEN")
 
     #comma seperated list of allowed tags
