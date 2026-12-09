@@ -52,4 +52,5 @@ def test_tag_with_own_target_url_redirects_there(monkeypatch, tmp_path):
     client = create_app().test_client()
 
     assert client.get("/t/voorverkoop").headers["Location"] == "https://shop.example/?verkoopcode=x"
-    assert client.get("/t/facebook").headers["Location"] == os.environ["TARGET_URL"]
+    assert client.get("/t/facebook").headers["Location"] == os.environ["TARGET_URL"].rstrip("/") + "?verkoopcode=facebook"
+    assert client.get("/t/unknown").headers["Location"] == os.environ["TARGET_URL"]
