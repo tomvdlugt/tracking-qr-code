@@ -1,10 +1,20 @@
 from flask import Blueprint, app, redirect, request, current_app
 from app.extensions import limiter, clicks
 import random
+from urllib.parse import urlencode
 
 from app.persistence import record_click
 
 bp = Blueprint("tracking", __name__)
+
+
+def target_for(tag):
+    """TARGET_URL, with ?verkoopcode=<tag> for known tags."""
+    url = current_app.config["TARGET_URL"]
+    if tag not in current_app.config["ALLOWED_TAGS"]:
+        return url
+    # ponytail: assumes TARGET_URL has no query string of its own
+    return f"{url.rstrip('/')}?{urlencode({'verkoopcode': tag})}"
 
 @bp.route("/t/", defaults={"tag": None})
 @bp.route("/t/<tag>")
@@ -13,7 +23,7 @@ bp = Blueprint("tracking", __name__)
 def track(tag):
     tag = (tag or "").lower().strip("/")
     ua = request.headers.get("User-Agent", "").lower()
-    target = current_app.config["TAG_TARGET_URLS"].get(tag, current_app.config["TARGET_URL"])
+    target = current_app.config["TAG_TARGET_URLS"].get(tag) or target_for(tag)
 
     # Skip known crawlers and bots
     bots = ["bot", "crawl", "spider", "facebookexternalhit", "whatsapp", "discord"]
