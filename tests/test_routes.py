@@ -44,3 +44,12 @@ def test_metrics_route_allows_valid_token(monkeypatch):
     assert b"qr_clicks_total" in response.data  # or any metric name you expose
 
 
+
+def test_tag_with_own_target_url_redirects_there(monkeypatch, tmp_path):
+    monkeypatch.setenv("DB_PATH", str(tmp_path / "clicks.db"))
+    monkeypatch.setenv("ALLOWED_TAGS", "voorverkoop,facebook")
+    monkeypatch.setenv("TAG_TARGET_URLS", '{"voorverkoop": "https://shop.example/?verkoopcode=x"}')
+    client = create_app().test_client()
+
+    assert client.get("/t/voorverkoop").headers["Location"] == "https://shop.example/?verkoopcode=x"
+    assert client.get("/t/facebook").headers["Location"] == os.environ["TARGET_URL"]

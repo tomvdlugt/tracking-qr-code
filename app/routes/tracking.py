@@ -13,12 +13,13 @@ bp = Blueprint("tracking", __name__)
 def track(tag):
     tag = (tag or "").lower().strip("/")
     ua = request.headers.get("User-Agent", "").lower()
+    target = current_app.config["TAG_TARGET_URLS"].get(tag, current_app.config["TARGET_URL"])
 
     # Skip known crawlers and bots
     bots = ["bot", "crawl", "spider", "facebookexternalhit", "whatsapp", "discord"]
     if any(b in ua for b in bots):
         current_app.logger.warning(f"Ignored bot UA: {ua[:80]}")
-        return redirect(current_app.config["TARGET_URL"], code=302)
+        return redirect(target, code=302)
 
     if tag in current_app.config["ALLOWED_TAGS"]:
         clicks.labels(tag=tag).inc()
@@ -28,4 +29,4 @@ def track(tag):
     else:
         current_app.logger.info(f"Ignored tag: {tag!r}")
 
-    return redirect(current_app.config["TARGET_URL"], code=302)
+    return redirect(target, code=302)

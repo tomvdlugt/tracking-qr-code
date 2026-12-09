@@ -14,5 +14,7 @@ def load_json_config(file_path="config.json"):
     if os.getenv(key) is None:
       if isinstance(value, list):
         os.environ[key] = ",".join(value)
+      elif isinstance(value, dict):
+        os.environ[key] = json.dumps(value)
       else:
         os.environ[key] = str(value)
